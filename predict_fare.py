@@ -24,7 +24,8 @@ data = pd.read_csv(
         "Multi_Airport",
         "Circuity",
         "Slot",
-        "Non_Stop"
+        "Non_Stop",
+        "Average_Fare"
     ]
 )
 
@@ -197,3 +198,40 @@ total_fare = predicted_fare * passengers
 print(f"\n1인당 예상 운임: ${predicted_fare:.2f}")
 print(f"탑승 인원 : {passengers}명")
 print(f"예상 총 항공권 가격: ${total_fare:.2f}")
+
+# ==================================
+# 9. 세부 기능 3. 항공권 가격 적정성 분석
+# ==================================
+
+print("\n[세부 기능 3] 항공권 가격 적정성 분석")
+
+# 전체 항공권 평균 가격
+overall_average = data["Average_Fare"].mean()
+
+# 선택한 노선의 평균 가격
+route_average = route_data["Average_Fare"].mean()
+
+# 예측 가격과 평균 가격의 차이
+route_difference = predicted_fare - route_average
+overall_difference = predicted_fare - overall_average
+
+# 평균 대비 차이 비율
+route_percentage = (route_difference / route_average) * 100
+overall_percentage = (overall_difference / overall_average) * 100
+
+print(f"\n예측 항공권 가격: ${predicted_fare:.2f}")
+
+print("\n[선택 노선 기준]")
+print(f"선택 노선 평균 가격: ${route_average:.2f}")
+print(f"평균 대비 차이: ${route_difference:.2f} ({route_percentage:+.2f}%)")
+
+print("\n[전체 항공권 기준]")
+print(f"전체 평균 가격: ${overall_average:.2f}")
+print(f"평균 대비 차이: ${overall_difference:.2f} ({overall_percentage:+.2f}%)")
+
+if route_percentage < -10:
+    print("\n분석 결과: 선택 노선 평균보다 10% 이상 저렴합니다.")
+elif route_percentage > 10:
+    print("\n분석 결과: 선택 노선 평균보다 10% 이상 비쌉니다.")
+else:
+    print("\n분석 결과: 선택 노선 평균과 비슷한 가격 수준입니다.")
