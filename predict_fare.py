@@ -28,47 +28,75 @@ data = pd.read_csv(
 )
 
 # ==================================
-# 2. 기능 선택
+# 2. 사용자 입력 함수
 # ==================================
 
-print("\n===== 항공권 가격 예측 프로그램 =====")
+def get_integer(message, minimum=None):
+    while True:
+        try:
+            value = int(input(message))
+
+            if minimum is not None and value < minimum:
+                print(f"{minimum} 이상의 숫자를 입력해 주세요.")
+                continue
+
+            return value
+
+        except ValueError:
+            print("잘못된 입력입니다. 정수로 입력해 주세요.")
+
+
+def get_float(message, minimum=None):
+    while True:
+        try:
+            value = float(input(message))
+
+            if not math.isfinite(value):
+                print("올바른 숫자를 입력해 주세요.")
+                continue
+
+            if minimum is not None and value < minimum:
+                print(f"{minimum}보다 큰 숫자를 입력해 주세요.")
+                continue
+
+            return value
+
+        except ValueError:
+            print("잘못된 입력입니다. 숫자로 입력해 주세요.")
+
+# ==================================
+# 3. 프로그램 시작
+# ==================================
+
+print("\n======================================")
+print("       항공권 가격 예측 프로그램")
+print("======================================")
+
+print("\n본 프로그램은 다음 세 가지 기능을 제공합니다.")
 print("1. 항공권 가격 예측")
 print("2. 항공권 총가격 예측")
 print("3. 항공권 가격 적정성 분석")
 
-try:
-    choice = int(input("\n원하는 기능을 선택하세요 (1~3): "))
-
-    if choice not in [1, 2, 3]:
-        raise ValueError
-
-except ValueError:
-    print("\n잘못된 선택입니다.")
-    exit()
-
 # ==================================
-# 3. 사용자 입력
+# 4. 출발 및 도착, 공항 입력
 # ==================================
 
-try:
-    origin_id = int(input("\n출발 공항 ID: "))
-    dest_id = int(input("도착 공항 ID: "))
+print("\n[기본 정보 입력]")
 
-except ValueError:
-    print("\n공항 ID는 숫자로 입력해 주세요.")
-    exit()
+while True:
 
+    origin_id = get_integer("\n출발 공항 ID: ")
+    dest_id = get_integer("도착 공항 ID: ")
 
-# ==================================
-# 4. 노선 존재 여부 확인
-# ==================================
+    # 노선 존재 여부 확인
+    route_data = data[
+        (data["OriginAirportID"] == origin_id) &
+        (data["DestAirportID"] == dest_id)
+    ]
 
-route_data = data[
-    (data["OriginAirportID"] == origin_id) &
-    (data["DestAirportID"] == dest_id)
-]
+    if not route_data.empty:
+        break
 
-if route_data.empty:
     print("\n해당 노선은 데이터에 존재하지 않습니다.")
 
     available_destinations = sorted(
@@ -82,7 +110,21 @@ if route_data.empty:
     else:
         print(f"\n출발 공항 {origin_id}에 해당하는 데이터가 없습니다.")
 
-    exit()
+    print("\n공항 ID를 다시 입력해 주세요.")
+
+# ==================================
+# 5. 노선별 대표 정보 추출
+# ==================================
+
+categorical_features = [
+    "MktCoupons",
+    "RoundTrip",
+    "Carrier",
+    "LCC_Comp",
+    "Multi_Airport",
+    "Slot",
+    "Non_Stop"
+]
 
 continuous_features = [
     "NonStopMiles",
@@ -99,12 +141,12 @@ for col in categorical_features:
 for col in continuous_features:
     input_data[col] = route_data[col].median()
 
-# 출발 및 도착 공항 ID 추가
+# 출발 및 도착 공항 ID
 input_data["OriginAirportID"] = origin_id
 input_data["DestAirportID"] = dest_id
 
 # ==================================
-# 5. 예측 데이터 생성
+# 6. 예측 데이터 생성
 # ==================================
 
 feature_order = [
@@ -122,24 +164,3 @@ feature_order = [
 ]
 
 new_data = pd.DataFrame([input_data])[feature_order]
-
-# ==================================
-# 6. 항공권 가격 예측
-# ==================================
-
-predicted_fare = model.predict(new_data)[0]
-
-# ==================================
-# 7. 결과 출력
-# ==================================
-
-print("\n===== 노선 정보 =====")
-print(f"출발 공항 ID: {origin_id}")
-print(f"도착 공항 ID: {dest_id}")
-print(f"대표 항공사 ID: {input_data['Carrier']}")
-print(f"평균 비행 거리: {input_data['NonStopMiles']:.2f} miles")
-
-print("\n===== 예측 결과 =====")
-print(f"예측 항공권 평균 운임: ${predicted_fare:.2f}")
-
-print("\n※ 예측 결과는 실제 판매 가격이 아닌 데이터 기반의 추정 평균 운임입니다.")
