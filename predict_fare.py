@@ -47,7 +47,20 @@ except ValueError:
     exit()
 
 # ==================================
-# 3. 노선 존재 여부 확인
+# 3. 사용자 입력
+# ==================================
+
+try:
+    origin_id = int(input("\n출발 공항 ID: "))
+    dest_id = int(input("도착 공항 ID: "))
+
+except ValueError:
+    print("\n공항 ID는 숫자로 입력해 주세요.")
+    exit()
+
+
+# ==================================
+# 4. 노선 존재 여부 확인
 # ==================================
 
 route_data = data[
@@ -70,20 +83,6 @@ if route_data.empty:
         print(f"\n출발 공항 {origin_id}에 해당하는 데이터가 없습니다.")
 
     exit()
-
-# ==================================
-# 4. 노선별 대표 정보 추출
-# ==================================
-
-categorical_features = [
-    "MktCoupons",
-    "RoundTrip",
-    "Carrier",
-    "LCC_Comp",
-    "Multi_Airport",
-    "Slot",
-    "Non_Stop"
-]
 
 continuous_features = [
     "NonStopMiles",
