@@ -164,3 +164,19 @@ feature_order = [
 ]
 
 new_data = pd.DataFrame([input_data])[feature_order]
+# ==================================
+# 7. 세부 기능 1: 항공권 가격 예측
+# ==================================
+
+predicted_fare = model.predict(new_data)[0]
+
+print("\n======================================")
+print("       [세부 기능 1] 항공권 가격 예측")
+print("======================================")
+
+print(f"출발 공항 ID: {origin_id}")
+print(f"도착 공항 ID: {dest_id}")
+print(f"대표 항공사 ID: {input_data['Carrier']}")
+print(f"평균 비행 거리: {input_data['NonStopMiles']:.2f} miles")
+
+print(f"\n1인당 예측 평균 운임: ${predicted_fare:.2f}")
