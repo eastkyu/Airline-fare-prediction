@@ -28,17 +28,22 @@ data = pd.read_csv(
 )
 
 # ==================================
-# 2. 사용자 입력
+# 2. 기능 선택
 # ==================================
 
 print("\n===== 항공권 가격 예측 프로그램 =====")
+print("1. 항공권 가격 예측")
+print("2. 항공권 총가격 예측")
+print("3. 항공권 가격 적정성 분석")
 
 try:
-    origin_id = int(input("출발 공항 ID: "))
-    dest_id = int(input("도착 공항 ID: "))
+    choice = int(input("\n원하는 기능을 선택하세요 (1~3): "))
+
+    if choice not in [1, 2, 3]:
+        raise ValueError
 
 except ValueError:
-    print("\n잘못된 입력입니다. 숫자로 입력해 주세요.")
+    print("\n잘못된 선택입니다.")
     exit()
 
 # ==================================
