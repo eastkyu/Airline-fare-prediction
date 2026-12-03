@@ -180,3 +180,19 @@ print(f"대표 항공사 ID: {input_data['Carrier']}")
 print(f"평균 비행 거리: {input_data['NonStopMiles']:.2f} miles")
 
 print(f"\n1인당 예측 평균 운임: ${predicted_fare:.2f}")
+
+# ==================================
+# 8. 세부 기능 2: 항공권 총가격 예측
+# ==================================
+
+print("\n======================================")
+print("       [세부 기능 2] 항공권 총가격 예측")
+print("======================================")
+
+passengers = get_integer("\n탑승 인원수를 입력하세요: ", minimum=1)
+
+total_fare = predicted_fare * passengers
+
+print(f"\n1인당 예상 운임: ${predicted_fare:.2f}")
+print(f"탑승 인원 : {passengers}명")
+print(f"예상 총 항공권 가격: ${total_fare:.2f}")
