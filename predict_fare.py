@@ -208,30 +208,46 @@ print("\n[세부 기능 3] 항공권 가격 적정성 분석")
 # 전체 항공권 평균 가격
 overall_average = data["Average_Fare"].mean()
 
-# 선택한 노선의 평균 가격
-route_average = route_data["Average_Fare"].mean()
-
 # 예측 가격과 평균 가격의 차이
-route_difference = predicted_fare - route_average
-overall_difference = predicted_fare - overall_average
+difference = predicted_fare - overall_average
 
 # 평균 대비 차이 비율
-route_percentage = (route_difference / route_average) * 100
-overall_percentage = (overall_difference / overall_average) * 100
+overall_percentage = (difference / overall_average) * 100
 
 print(f"\n예측 항공권 가격: ${predicted_fare:.2f}")
+print(f"전체 평균 항공권 가격: ${overall_average:.2f}")
+print(f"평균 대비 가격 차이: ${difference:.2f} ({percentage:+.2f}%)")
 
-print("\n[선택 노선 기준]")
-print(f"선택 노선 평균 가격: ${route_average:.2f}")
-print(f"평균 대비 차이: ${route_difference:.2f} ({route_percentage:+.2f}%)")
-
-print("\n[전체 항공권 기준]")
-print(f"전체 평균 가격: ${overall_average:.2f}")
-print(f"평균 대비 차이: ${overall_difference:.2f} ({overall_percentage:+.2f}%)")
-
-if route_percentage < -10:
-    print("\n분석 결과: 선택 노선 평균보다 10% 이상 저렴합니다.")
-elif route_percentage > 10:
-    print("\n분석 결과: 선택 노선 평균보다 10% 이상 비쌉니다.")
+# 가격 적정성 분석
+if percentage < -10:
+    price_result = "전체 평균보다 10% 이상 저렴합니다."
+elif percentage > 10:
+    price_result = "전체 평균보다 10% 이상 비쌉니다."
 else:
-    print("\n분석 결과: 선택 노선 평균과 비슷한 가격 수준입니다.")
+    price_result = "전체 평균과 비슷한 가격 수준입니다."
+
+print(f"\n가격 적정성: {price_result}")
+
+# ==================================
+# 10. 최종 결과 종합
+# ==================================
+
+print("\n======================================")
+print("              최종 분석 결과")
+print("======================================")
+
+print(f"출발 공항 ID: {origin_id}")
+print(f"도착 공항 ID: {dest_id}")
+print(f"평균 비행 거리: {input_data['NonStopMiles']:.2f} miles")
+
+print("\n[항공권 가격 예측]")
+print(f"예상 항공권 가격: ${predicted_fare:.2f}")
+
+print("\n[항공권 총가격 예측]")
+print(f"탑승 인원: {passengers}명")
+print(f"예상 총가격: ${total_fare:.2f}")
+
+print("\n[항공권 가격 적정성 분석]")
+print(f"전체 평균 항공권 가격: ${overall_average:.2f}")
+print(f"평균 대비 가격 차이: {percentage:+.2f}%")
+print(f"가격 적정성: {price_result}")
